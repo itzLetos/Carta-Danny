@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Carta</title>
+<style>
+  :root { --fondo:#ece8e1; --papel:#fbf9f5; --tinta:#1f2a3a; --linea:#c9c2b4; --error:#9b2c2c; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fondo:#141a24; --papel:#1c2431; --tinta:#e8e4dc; --linea:#3a4557; --error:#f08a8a; }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin:0; min-height:100%; }
+  body { background:var(--fondo); color:var(--tinta); font-family:Georgia,"Times New Roman",serif;
+    display:flex; justify-content:center; align-items:center; min-height:100vh; padding:24px; }
+  #acceso { background:var(--papel); border:1px solid var(--linea); border-radius:4px;
+    padding:40px 36px 32px; width:100%; max-width:380px; text-align:center; }
+  #acceso h1 { font-size:1.35rem; font-weight:normal; letter-spacing:.04em; margin:0 0 28px; }
+  .codigo { display:flex; justify-content:center; gap:12px; }
+  .codigo input { width:54px; height:64px; text-align:center; font-family:inherit; font-size:1.8rem;
+    color:var(--tinta); background:transparent; border:1px solid var(--linea); border-radius:3px; }
+  .codigo input:focus { outline:2px solid var(--tinta); outline-offset:1px; }
+  #mensaje { min-height:1.4em; margin:20px 0 0; font-size:.95rem; color:var(--error); }
+  .codigo.error { animation:sacudir .35s; }
+  @keyframes sacudir { 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  @media (prefers-reduced-motion: reduce) { .codigo.error { animation:none; } }
+  #carta { display:none; background:var(--papel); border:1px solid var(--linea); border-radius:4px;
+    width:100%; max-width:720px; padding:56px clamp(24px,6vw,72px); line-height:1.8; font-size:1.1rem; }
+  #carta h2 { font-weight:normal; font-size:1.6rem; margin:0 0 24px; }
+  #carta p { margin:0 0 1.2em; max-width:65ch; }
+  body.abierta { align-items:flex-start; }
+  body.abierta #acceso { display:none; }
+  body.abierta #carta { display:block; }
+</style>
+</head>
+<body>
+<main id="acceso">
+  <h1>Contraseña REPO</h1>
+  <div class="codigo" id="codigo">
+    <input type="password" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Dígito 1">
+    <input type="password" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Dígito 2">
+    <input type="password" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Dígito 3">
+    <input type="password" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="Dígito 4">
+  </div>
+  <p id="mensaje" role="alert"></p>
+</main>
+<article id="carta"></article>
+<script>
+  // Contenido cifrado (AES-256-GCM). La contraseña no está en este archivo.
+  const SAL = "w26Gs5CwTGAYNdojVv5jgQ==", IV = "9wcpIRj0kIh7lMnv", DATOS = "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", ITER = 300000;
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const campos = Array.from(document.querySelectorAll("#codigo input"));
+  const caja = document.getElementById("codigo");
+  const mensaje = document.getElementById("mensaje");
+  let ocupado = false;
+
+  async function descifrar(clave) {
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(clave), "PBKDF2", false, ["deriveKey"]);
+    const k = await crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt: b64(SAL), iterations: ITER, hash: "SHA-256" },
+      base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    const buf = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(IV) }, k, b64(DATOS));
+    return new TextDecoder().decode(buf);
+  }
+
+  async function verificar() {
+    const valor = campos.map(c => c.value).join("");
+    if (valor.length < 4 || ocupado) return;
+    ocupado = true;
+    mensaje.style.color = "inherit";
+    mensaje.textContent = "Verificando…";
+    try {
+      const html = await descifrar(valor);
+      document.getElementById("carta").innerHTML = html;
+      document.body.classList.add("abierta");
+    } catch (e) {
+      mensaje.style.color = "";
+      mensaje.textContent = "Contraseña incorrecta. Ingrésala de nuevo.";
+      caja.classList.remove("error"); void caja.offsetWidth; caja.classList.add("error");
+      campos.forEach(c => c.value = "");
+      campos[0].focus();
+    }
+    ocupado = false;
+  }
+
+  campos.forEach((campo, i) => {
+    campo.addEventListener("input", () => {
+      campo.value = campo.value.replace(/\D/g, "").slice(0, 1);
+      if (campo.value) { if (i < 3) campos[i + 1].focus(); verificar(); }
+    });
+    campo.addEventListener("keydown", e => {
+      if (e.key === "Backspace" && !campo.value && i > 0) campos[i - 1].focus();
+    });
+    campo.addEventListener("paste", e => {
+      e.preventDefault();
+      const t = (e.clipboardData.getData("text") || "").replace(/\D/g, "").slice(0, 4);
+      t.split("").forEach((d, k) => campos[k].value = d);
+      verificar();
+    });
+  });
+  campos[0].focus();
+</script>
+</body>
+</html>
